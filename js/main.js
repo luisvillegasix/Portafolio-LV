@@ -65,7 +65,7 @@ $('#detail').addEventListener('click',e=>{if(e.target===$('#detail')){const r=e.
  function size(){const oldW=W||innerWidth,oldH=H||innerHeight;W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,1.25);fx.width=Math.round(W*d);fx.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);for(const p of ps){p.x*=W/oldW;p.y*=H/oldH;}}
  size();addEventListener('resize',size);
  const center=()=>{const r=core.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r:r.width/2}};
- function start(){if(held)return;held=true;origin=center();if(!ps.length){ps=motes.map(p=>({x:(p.x*w+t*(24+p.z*38))%w+p.ox,y:p.y*h+Math.sin(t*.85+p.phase)*45+p.oy,vx:24+p.z*38,vy:0,a:p.phase,k:p.z,r:.7+p.z*1.4}));window.lvSingularityActive=true;}}
+ function start(){if(held)return;held=true;origin=center();for(const p of ps){p.x+=p.ox||0;p.y+=p.oy||0;p.ox=0;p.oy=0;}if(!ps.length){ps=motes.map(p=>({x:(p.x*w+t*(24+p.z*38))%w+p.ox,y:p.y*h+Math.sin(t*.85+p.phase)*45+p.oy,vx:24+p.z*38,vy:0,a:p.phase,k:p.z,r:.7+p.z*1.4}));window.lvSingularityActive=true;}}
  function release(){if(!held)return;held=false;const power=q,C=origin;if(power<.04)return;flash=power*.65;
  for(let i=0;i<4;i++)waves.push({x:C.x,y:C.y,r:C.r+8-i*13,a:power*(1-i*.16),v:650+i*190});
  for(const p of ps){const dx=p.x-C.x,dy=p.y-C.y,d=Math.hypot(dx,dy)||1,v=power*(350+p.k*950);p.vx+=dx/d*v;p.vy+=dy/d*v;}
@@ -81,11 +81,14 @@ $('#detail').addEventListener('click',e=>{if(e.target===$('#detail')){const r=e.
  if(visible&&(held||flash>.015||q>.015)){const aura=g.createRadialGradient(C.x,C.y,C.r*.8,C.x,C.y,C.r+180+E*100);aura.addColorStop(0,'rgba(0,150,65,0)');aura.addColorStop(.22,'rgba(30,220,100,'+(.04+E*.23+flash*.2)+')');aura.addColorStop(1,'transparent');g.fillStyle=aura;g.fillRect(0,0,W,H);}
  for(const p of ps){const dx=p.x-C.x,dy=p.y-C.y,d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx);
  if(held){const r=C.r+20+p.k*48+Math.sin(now*.008+p.a)*E*5;const radial=Math.max(-2400,Math.min(2400,(r-d)*22));const speed=100+E*390;const tx=-Math.sin(a)*speed,ty=Math.cos(a)*speed;const ax=dx/d*radial+(tx-p.vx)*5,ay=dy/d*radial+(ty-p.vy)*5;p.vx+=ax*dt;p.vy+=ay*dt;}
- else{const k=1-Math.exp(-dt*3.2),dxm=mx-p.x,dym=my-p.y,dm=Math.hypot(dxm,dym),pull=tracking&&!paused?Math.max(0,1-dm/290)**1.2:0;p.vx+=(30+25*p.k+dxm*pull*5-p.vx)*k;p.vy+=(Math.sin(now*.001+p.a)*24+dym*pull*5-p.vy)*k;}
+ else{const k=1-Math.exp(-dt*2.8);p.vx+=(24+p.k*38-p.vx)*k;p.vy+=(Math.cos(now*.00085+p.a)*38-p.vy)*k;}
  p.x+=p.vx*dt;p.y+=p.vy*dt;
  if(!held){if(p.x<-12)p.x=W+12;if(p.x>W+12)p.x=-12;if(p.y<-12)p.y=H+12;if(p.y>H+12)p.y=-12;}
- if(Math.hypot(p.x-C.x,p.y-C.y)<C.r+5)continue;
- if(p.x<-20||p.x>W+20||p.y<-20||p.y>H+20)continue;const radius=p.r*(3.8+E*1.4);g.globalAlpha=.55+p.k*.3+E*.15;g.drawImage(sprite,p.x-radius,p.y-radius,radius*2,radius*2);g.globalAlpha=1;}
+ const dxm=cx-p.x,dym=cy-p.y,dm=Math.hypot(dxm,dym),pull=!held&&tracking&&!paused?Math.max(0,1-dm/290)**1.2:0;
+ const ease=1-Math.exp(-dt*6);p.ox=(p.ox||0)+((held?0:dxm*pull*.55)-(p.ox||0))*ease;p.oy=(p.oy||0)+((held?0:dym*pull*.55)-(p.oy||0))*ease;
+ const x=p.x+p.ox,y=p.y+p.oy;
+ if(Math.hypot(x-C.x,y-C.y)<C.r+5)continue;
+ if(x<-20||x>W+20||y<-20||y>H+20)continue;const radius=p.r*(3.8+E*1.4+pull*.6);g.globalAlpha=.55+p.k*.3+E*.15;g.drawImage(sprite,x-radius,y-radius,radius*2,radius*2);g.globalAlpha=1;}
  for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=Math.exp(-dt*2);s.vy*=Math.exp(-dt*2);s.life-=dt;if(s.life<=0||Math.hypot(s.x-C.x,s.y-C.y)<C.r+5)continue;g.fillStyle='rgba(155,255,193,'+Math.min(.95,s.life)+')';g.beginPath();g.arc(s.x,s.y,s.r,0,tau);g.fill();}sparks=sparks.filter(s=>s.life>0);
  for(const v of waves){v.r+=v.v*dt;v.a*=Math.exp(-dt*3.5);if(v.r<=0)continue;g.strokeStyle='rgba(70,255,150,'+v.a+')';g.lineWidth=1+v.a*3;g.beginPath();g.arc(v.x,v.y,v.r,0,tau);g.stroke();}waves=waves.filter(v=>v.a>.015&&v.r<Math.hypot(W,H)*1.5);
  if(visible)for(let i=0;i<rings.length;i++){const ring=rings[i];ring.style.transform='rotate('+(spin*180/Math.PI*(i%2?-1:1)*(1+i*.22))+'deg)';ring.setAttribute('stroke-opacity',String(.38+E*.42-i*.045));ring.setAttribute('stroke-width',String(1+E*(i===1?1.5:.5)));}
