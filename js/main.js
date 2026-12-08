@@ -57,6 +57,20 @@ $('#detail').addEventListener('click',e=>{if(e.target===$('#detail')){const r=e.
  const glyph=core.querySelector('span');glyph.style.cssText='display:block;line-height:1;letter-spacing:0;text-align:center;transform:translateY(-1px)';
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 220 220');svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1';
  const rings=[];for(let i=0;i<4;i++){const ring=document.createElementNS(ns,'circle');ring.setAttribute('cx','110');ring.setAttribute('cy','110');ring.setAttribute('r',String(58+i*13));ring.setAttribute('fill','none');ring.setAttribute('stroke','#46ef91');ring.setAttribute('pathLength','100');if(i)ring.setAttribute('stroke-dasharray',i===1?'19 6':i===2?'11 4 6 4':'16 9');ring.style.transformOrigin='110px 110px';svg.append(ring);rings.push(ring);}stage.prepend(svg);
+ const beaconStyle=document.createElement('style');beaconStyle.textContent=`
+ .lv-beacon{--beacon-speed:3s}
+ .lv-beacon:hover{--beacon-speed:1.2s}
+ .lv-beacon:has(#lv-core:hover){--beacon-speed:.6s}
+ .lv-beacon-wave{position:absolute;inset:24%;border:2px solid #baffd4;border-radius:50%;pointer-events:none;z-index:1;animation:lvBeaconWave var(--beacon-speed) infinite ease-out}
+ .lv-beacon-wave.second{animation-delay:.15s}
+ .lv-beacon #lv-core{animation:lvBeaconLight var(--beacon-speed) infinite ease-in-out}
+ .lv-beacon.charging .lv-beacon-wave,.lv-beacon.charging #lv-core{animation:none}
+ .lv-beacon.charging .lv-beacon-wave{opacity:0}
+ @keyframes lvBeaconWave{0%{transform:scale(.95);opacity:.75}80%,100%{transform:scale(1.85);opacity:0}}
+ @keyframes lvBeaconLight{0%,100%{filter:brightness(1)}30%{filter:brightness(1.65) drop-shadow(0 0 12px #65ffab);background:#307c50}65%{filter:brightness(1)}}
+ @media(prefers-reduced-motion:reduce){.lv-beacon-wave,.lv-beacon #lv-core{animation:none}.lv-beacon-wave{opacity:0}}
+ `;document.head.append(beaconStyle);stage.classList.add('lv-beacon');for(let i=0;i<2;i++){const wave=document.createElement('i');wave.className='lv-beacon-wave'+(i?' second':'');wave.setAttribute('aria-hidden','true');stage.prepend(wave);}
+
  up.style.transition='opacity .3s,box-shadow .3s';
  const hud=document.createElement('div');hud.setAttribute('aria-hidden','true');hud.style.cssText='position:relative;z-index:2;pointer-events:none;width:210px;max-width:80vw;min-height:28px;flex:none;text-align:center;color:#aaffcc;font:600 10px system-ui;letter-spacing:1.4px;opacity:0;transition:opacity .2s';
  const label=document.createElement('div'),track=document.createElement('div'),bar=document.createElement('div');
@@ -67,8 +81,8 @@ $('#detail').addEventListener('click',e=>{if(e.target===$('#detail')){const r=e.
  function size(){const oldW=W||innerWidth,oldH=H||innerHeight;W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,1.25);fx.width=Math.round(W*d);fx.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);for(const p of ps){p.x*=W/oldW;p.y*=H/oldH;}}
  size();addEventListener('resize',size);
  const center=()=>{const r=core.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r:r.width/2}};
- function start(){if(held)return;held=true;origin=center();for(const p of ps){p.x+=p.ox||0;p.y+=p.oy||0;p.ox=0;p.oy=0;}if(!ps.length){ps=motes.map(p=>({x:(p.x*w+t*(24+p.z*38))%w+p.ox,y:p.y*h+Math.sin(t*.85+p.phase)*45+p.oy,vx:24+p.z*38,vy:0,a:p.phase,k:p.z,r:.7+p.z*1.4}));window.lvSingularityActive=true;}}
- function release(){if(!held)return;held=false;const power=q,C=origin;if(power<.04)return;flash=power*.65;
+ function start(){if(held)return;held=true;stage.classList.add('charging');origin=center();for(const p of ps){p.x+=p.ox||0;p.y+=p.oy||0;p.ox=0;p.oy=0;}if(!ps.length){ps=motes.map(p=>({x:(p.x*w+t*(24+p.z*38))%w+p.ox,y:p.y*h+Math.sin(t*.85+p.phase)*45+p.oy,vx:24+p.z*38,vy:0,a:p.phase,k:p.z,r:.7+p.z*1.4}));window.lvSingularityActive=true;}}
+ function release(){if(!held)return;held=false;stage.classList.remove('charging');const power=q,C=origin;if(power<.04)return;flash=power*.65;
  for(let i=0;i<4;i++)waves.push({x:C.x,y:C.y,r:C.r+8-i*13,a:power*(1-i*.16),v:650+i*190});
  for(const p of ps){const dx=p.x-C.x,dy=p.y-C.y,d=Math.hypot(dx,dy)||1,v=power*(350+p.k*950);p.vx+=dx/d*v;p.vy+=dy/d*v;}
  for(let i=0;i<Math.floor(180*power);i++){const a=Math.random()*tau,v=180+Math.random()*1250*power;sparks.push({x:C.x+Math.cos(a)*(C.r+8),y:C.y+Math.sin(a)*(C.r+8),vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.45+Math.random()*.65,r:.6+Math.random()*1.7});}if(sparks.length>500)sparks.splice(0,sparks.length-500);
