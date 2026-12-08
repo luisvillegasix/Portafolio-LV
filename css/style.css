@@ -94,3 +94,10 @@ header nav a.active{border-color:#61f5a4;background:#142b1e;color:#aaffce;box-sh
 header nav a:active{background:#327e50;box-shadow:0 0 22px #39ff91,inset 0 0 15px #baffd6;}
 @media(max-width:850px){header nav{align-items:stretch;gap:10px;}header nav a{width:100%;}}
 @media(min-width:851px) and (max-width:1050px){header nav{gap:6px;}header nav a{padding:8px 10px;}}
+
+/* V5.2: individual glyph energy, preserving word wrapping */
+.energy-title{overflow:visible;}
+.energy-title .energy-word{display:inline-block;white-space:nowrap;}
+.energy-title .energy-letter{color:var(--letter-base);-webkit-text-fill-color:currentColor;background:none;position:relative;}
+.energy-title .name-first,.energy-title .name-last{background:none!important;}
+.energy-title{background:none!important;}
