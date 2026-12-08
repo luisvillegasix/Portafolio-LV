@@ -61,3 +61,18 @@
 .hero-copy .lead{margin:16px auto 24px;}
 .hero-copy .actions{justify-content:center;}
 @media(max-width:850px){.hero{padding:55px 6vw 100px;}.hero h1{font-size:clamp(36px,9vw,72px);}}
+
+/* V4.9: living emerald monogram */
+.energy-brand{width:68px;height:68px;display:grid;place-items:center;flex-shrink:0;letter-spacing:normal;}
+.energy-brand svg{width:68px;height:68px;overflow:visible;filter:drop-shadow(0 0 5px #39ff9155);transition:filter .35s;}
+.energy-brand svg g,.energy-brand svg circle{transform-origin:40px 40px;}
+.lv-orbit{animation:lv-spin 8s linear infinite;}
+.lv-counter{animation:lv-spin 5s linear infinite reverse;opacity:.75;}
+.lv-halo{animation:lv-breathe 3s ease-in-out infinite;}
+.lv-shock{animation:lv-wave 3.6s cubic-bezier(.1,.6,.3,1) infinite;}
+.energy-brand:hover svg,.energy-brand:focus-visible svg{filter:drop-shadow(0 0 8px #39ff91) drop-shadow(0 0 14px #39ff9177);}
+.energy-brand:hover .lv-orbit{animation-duration:2s;}.energy-brand:hover .lv-counter{animation-duration:1.4s;}.energy-brand:hover .lv-shock{animation-duration:1.2s;}
+@keyframes lv-spin{to{transform:rotate(360deg)}}
+@keyframes lv-breathe{0%,100%{opacity:.25}50%{opacity:.9}}
+@keyframes lv-wave{0%{transform:scale(.65);opacity:0}15%{opacity:.9}75%,100%{transform:scale(1.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){.lv-shock{opacity:0}}
