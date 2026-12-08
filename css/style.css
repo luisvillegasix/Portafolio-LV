@@ -81,3 +81,16 @@
 .energy-brand .lv-orbit,.energy-brand .lv-counter,.energy-brand .lv-shock{animation:none!important;transform-origin:0 0;}
 .energy-brand .lv-shock{opacity:1;}
 .energy-brand:hover svg{filter:drop-shadow(0 0 7px #39ff91) drop-shadow(0 0 15px #39ff91);}
+
+/* V5.1: emerald navigation controls */
+header nav{gap:10px;align-items:center;}
+header nav a{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border:1px solid #294b38;border-radius:7px;background:#101a14;white-space:nowrap;transition:background .25s,border-color .25s,box-shadow .25s,color .25s;}
+header nav a::after{display:none;}
+header nav a span{position:relative;z-index:2;}
+.nav-energy{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);pointer-events:none;opacity:0;overflow:visible;filter:drop-shadow(0 0 4px #39ff91);transition:opacity .3s;}
+header nav a:hover,header nav a:focus-visible{background:#173725;border-color:#61f5a4;color:#edfff3;box-shadow:0 0 15px #39ff9138,inset 0 0 12px #39ff911a;}
+header nav a:hover .nav-energy,header nav a:focus-visible .nav-energy{opacity:1;}
+header nav a.active{border-color:#61f5a4;background:#142b1e;color:#aaffce;box-shadow:0 0 9px #39ff9125;}
+header nav a:active{background:#327e50;box-shadow:0 0 22px #39ff91,inset 0 0 15px #baffd6;}
+@media(max-width:850px){header nav{align-items:stretch;gap:10px;}header nav a{width:100%;}}
+@media(min-width:851px) and (max-width:1050px){header nav{gap:6px;}header nav a{padding:8px 10px;}}
