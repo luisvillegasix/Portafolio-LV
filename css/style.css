@@ -101,3 +101,7 @@ header nav a:active{background:#327e50;box-shadow:0 0 22px #39ff91,inset 0 0 15p
 .energy-title .energy-letter{color:var(--letter-base);-webkit-text-fill-color:currentColor;background:none;position:relative;}
 .energy-title .name-first,.energy-title .name-last{background:none!important;}
 .energy-title{background:none!important;}
+
+/* V5.3: visible glyph halo, independent of inherited transparent text */
+.energy-title .energy-letter{-webkit-text-fill-color:currentColor!important;background:none!important;overflow:visible;filter:drop-shadow(0 0 3px rgba(44,255,130,.35));}
+.energy-title,.energy-title .energy-word,.energy-title .name-first,.energy-title .name-last{overflow:visible!important;}
