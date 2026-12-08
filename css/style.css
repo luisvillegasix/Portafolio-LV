@@ -76,3 +76,8 @@
 @keyframes lv-breathe{0%,100%{opacity:.25}50%{opacity:.9}}
 @keyframes lv-wave{0%{transform:scale(.65);opacity:0}15%{opacity:.9}75%,100%{transform:scale(1.25);opacity:0}}
 @media(prefers-reduced-motion:reduce){.lv-shock{opacity:0}}
+
+/* V5.0: native SVG animation independent of CSS motion resets */
+.energy-brand .lv-orbit,.energy-brand .lv-counter,.energy-brand .lv-shock{animation:none!important;transform-origin:0 0;}
+.energy-brand .lv-shock{opacity:1;}
+.energy-brand:hover svg{filter:drop-shadow(0 0 7px #39ff91) drop-shadow(0 0 15px #39ff91);}
