@@ -116,3 +116,8 @@ header nav a:active{background:#327e50;box-shadow:0 0 22px #39ff91,inset 0 0 15p
 /* Clean background: no horizontal decorative lines. */
 .core-circuits,.core-footer::before,.section::before,.reading-progress{display:none!important;}
 .core-footer,.section,header{border-top-color:transparent;border-bottom-color:transparent;}
+
+/* Distinguish current section from pointer hover. */
+header nav a:not(.active):hover,header nav a:not(.active):focus-visible{background:#101a14;border-color:#294b38;color:#edfff3;box-shadow:none;}
+header nav a.active,header nav a.active:hover,header nav a.active:focus-visible{background:radial-gradient(ellipse at center,#327e50,#215a3d);border-color:#83ffb6;color:#edfff3;box-shadow:0 0 19px #39ff9180,inset 0 0 16px #baffd688;}
+header nav a.active .nav-energy{opacity:0;}
