@@ -57,19 +57,11 @@ $('#detail').addEventListener('click',e=>{if(e.target===$('#detail')){const r=e.
  const glyph=core.querySelector('span');glyph.style.cssText='display:block;line-height:1;letter-spacing:0;text-align:center;transform:translateY(-1px)';
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 220 220');svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1';
  const rings=[];for(let i=0;i<4;i++){const ring=document.createElementNS(ns,'circle');ring.setAttribute('cx','110');ring.setAttribute('cy','110');ring.setAttribute('r',String(58+i*13));ring.setAttribute('fill','none');ring.setAttribute('stroke','#46ef91');ring.setAttribute('pathLength','100');if(i)ring.setAttribute('stroke-dasharray',i===1?'19 6':i===2?'11 4 6 4':'16 9');ring.style.transformOrigin='110px 110px';svg.append(ring);rings.push(ring);}stage.prepend(svg);
- const beaconStyle=document.createElement('style');beaconStyle.textContent=`
- .lv-beacon{--beacon-speed:3s}
- .lv-beacon:hover{--beacon-speed:1.2s}
- .lv-beacon:has(#lv-core:hover){--beacon-speed:.6s}
- .lv-beacon-wave{position:absolute;inset:24%;border:2px solid #baffd4;border-radius:50%;pointer-events:none;z-index:1;animation:lvBeaconWave var(--beacon-speed) infinite ease-out}
- .lv-beacon-wave.second{animation-delay:.15s}
- .lv-beacon #lv-core{animation:lvBeaconLight var(--beacon-speed) infinite ease-in-out}
- .lv-beacon.charging .lv-beacon-wave,.lv-beacon.charging #lv-core{animation:none}
- .lv-beacon.charging .lv-beacon-wave{opacity:0}
- @keyframes lvBeaconWave{0%{transform:scale(.95);opacity:.75}80%,100%{transform:scale(1.85);opacity:0}}
- @keyframes lvBeaconLight{0%,100%{filter:brightness(1)}30%{filter:brightness(1.65) drop-shadow(0 0 12px #65ffab);background:#307c50}65%{filter:brightness(1)}}
- @media(prefers-reduced-motion:reduce){.lv-beacon-wave,.lv-beacon #lv-core{animation:none}.lv-beacon-wave{opacity:0}}
- `;document.head.append(beaconStyle);stage.classList.add('lv-beacon');for(let i=0;i<2;i++){const wave=document.createElement('i');wave.className='lv-beacon-wave'+(i?' second':'');wave.setAttribute('aria-hidden','true');stage.prepend(wave);}
+ stage.classList.add('lv-beacon');
+ const signal=document.createElement('div');signal.setAttribute('aria-hidden','true');signal.style.cssText='position:absolute;left:50%;top:50%;width:104px;height:104px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:3;border:2px solid #baffd4;box-sizing:border-box;opacity:0';
+ stage.append(signal);
+ const signalWave=signal.cloneNode();stage.append(signalWave);
+ let beaconPhase=0;
 
  up.style.transition='opacity .3s,box-shadow .3s';
  const hud=document.createElement('div');hud.setAttribute('aria-hidden','true');hud.style.cssText='position:relative;z-index:2;pointer-events:none;width:210px;max-width:80vw;min-height:28px;flex:none;text-align:center;color:#aaffcc;font:600 10px system-ui;letter-spacing:1.4px;opacity:0;transition:opacity .2s';
@@ -111,7 +103,15 @@ $('#detail').addEventListener('click',e=>{if(e.target===$('#detail')){const r=e.
  if(visible){
  // Keep the foreground canvas transparent over the actual monogram.
  g.save();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(C.x,C.y,C.r+2,0,tau);g.fill();g.restore();}
- const visualPower=Math.round((E+flash*.4)*50);if(visualPower!==lastPower){lastPower=visualPower;core.style.background='#091710';core.style.color='#d5ffe5';core.style.textShadow='0 0 '+(5+E*16)+'px #39ff8c';core.style.boxShadow='0 0 '+(20+E*45+flash*25)+'px rgba(0,255,100,'+(.15+E*.45)+')';}
+ const proximity=tracking?Math.hypot(mx-C.x,my-C.y):Infinity;
+ const period=proximity<C.r?.6:proximity<160?1.2:3;
+ beaconPhase=(beaconPhase+dt/period)%1;
+ const beaconOn=visible&&!held&&q<.02&&!preference.matches;
+ const glow=beaconOn?Math.pow(Math.max(0,Math.sin(beaconPhase*Math.PI*2)),2):0;
+ for(const [i,node] of [signal,signalWave].entries()){const phase=(beaconPhase+1-i*.22)%1;node.style.opacity=beaconOn?String(.95*Math.pow(1-phase,2)):'0';node.style.transform='translate(-50%,-50%) scale('+(1+phase*1.65)+')';}
+ if(beaconOn){core.style.background='rgb('+Math.round(9+75*glow)+','+Math.round(23+125*glow)+','+Math.round(16+75*glow)+')';core.style.boxShadow='0 0 '+(18+32*glow)+'px rgba(90,255,160,'+(.2+.65*glow)+'), inset 0 0 '+(20*glow)+'px rgba(180,255,210,'+(.7*glow)+')';}else if(lastPower===-2){core.style.background='#091710';}
+ const visualPower=Math.round((E+flash*.4)*50);if(!beaconOn&&visualPower!==lastPower){lastPower=visualPower;core.style.background='#091710';core.style.color='#d5ffe5';core.style.textShadow='0 0 '+(5+E*16)+'px #39ff8c';core.style.boxShadow='0 0 '+(20+E*45+flash*25)+'px rgba(0,255,100,'+(.15+E*.45)+')';}
+ if(beaconOn)lastPower=-2;
  const opacity=held||flash>.03||sparks.length?'.35':'1';if(opacity!==lastOpacity){lastOpacity=opacity;up.style.opacity=opacity;}hud.style.opacity=held&&visible?'1':'0';const percent=Math.floor(q*100);if(percent!==lastPercent){lastPercent=percent;label.textContent='ACUMULANDO ENERGÍA · '+percent+'%';bar.style.width=percent+'%';}
  requestAnimationFrame(draw);
  }requestAnimationFrame(draw);
