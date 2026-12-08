@@ -20,3 +20,25 @@ function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
 const r=hero.getBoundingClientRect(),inHero=tracking&&my>=r.top&&my<=r.bottom&&!paused;px+=((inHero?(mx/w-.5)*20:0)-px)*.08;py+=((inHero?(my/h-.5)*15:0)-py)*.08;portrait?.style.setProperty('--px',px+'px');portrait?.style.setProperty('--py',py+'px');
 for(const p of motes){if(w<650&&p.z<.6)continue;const bx=(p.x*w+t*(24+p.z*38))%w,by=p.y*h+Math.sin(t*.85+p.phase)*45;const dx=cx-bx,dy=cy-by,dist=Math.hypot(dx,dy),pull=tracking&&!paused?Math.max(0,1-dist/290)**1.2:0;const ease=1-Math.exp(-dt*6);p.ox+=(dx*pull*.95-p.ox)*ease;p.oy+=(dy*pull*.95-p.oy)*ease;const x=bx+p.ox,y=by+p.oy,alpha=Math.min(.95,.18+p.z*.32+pull*.65);ctx.fillStyle=`rgba(100,255,167,${alpha})`;ctx.beginPath();ctx.arc(x,y,.7+p.z*1.4+pull*1.4,0,Math.PI*2);ctx.fill();}}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 $('#detail').addEventListener('click',e=>{if(e.target===$('#detail')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
+
+// Individual letter illumination, independent of CSS animation resets.
+(()=>{
+ const headings=[...document.querySelectorAll('.hero h1,.section h2:not(#project-title)')];
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const states=[];const sparks=[];
+ const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+ for(const el of headings){
+  const hero=el.matches('h1'),label=el.innerText;el.setAttribute('aria-label',label);el.classList.add('energy-title');
+  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  const letters=[];const total=Array.from(label.replace(/\\s/g,'')).length||1;
+  for(const node of nodes){const frag=document.createDocumentFragment();for(const word of node.textContent.split(/(\\s+)/)){if(!word)continue;if(/^\\s+$/.test(word)){frag.append(word);continue;}const w=document.createElement('span');w.className='energy-word';w.setAttribute('aria-hidden','true');for(const ch of Array.from(word)){const s=document.createElement('span');s.className='energy-letter';s.textContent=ch;const p=letters.length/Math.max(1,total-1);const base=mix([245,250,246],[37,255,128],p);s.style.setProperty('--letter-base','rgb('+base.join(',')+')');letters.push({s,base});w.append(s);}frag.append(w);}node.replaceWith(frag);}
+  const state={el,hero,letters,start:-Infinity,visible:false,hover:false,lastCycle:-1};states.push(state);
+  el.addEventListener('pointerenter',()=>{state.hover=true;state.start=performance.now();});el.addEventListener('pointerleave',()=>state.hover=false);
+ }
+ const observer=new IntersectionObserver(entries=>{for(const e of entries){const s=states.find(x=>x.el===e.target);s.visible=e.isIntersecting;if(s.visible)s.start=performance.now();}},{threshold:.15});states.forEach(s=>observer.observe(s.el));
+ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+ function tick(now){for(const st of states){if(!st.visible)continue;const span=(st.letters.length-1)*65,cycle=span+3600;if(now-st.start>cycle&&(st.hero||st.hover))st.start=now;const time=now-st.start;const resonance=smooth((time-span-850)/350)*(1-smooth((time-span-1200)/850))*.48;
+ for(let i=0;i<st.letters.length;i++){const {s,base}=st.letters[i],age=time-i*65;let power=smooth(age/210)*(1-smooth((age-260)/1050));power=Math.max(power,resonance);if(reduce.matches)power=0;const strength=power*(st.hero?1:.8)*(st.hover?1.12:1);const col=mix(base,[255,255,255],Math.min(1,power));s.style.color='rgb('+col.join(',')+')';s.style.textShadow=strength>.01?'0 0 '+(3+strength*7)+'px rgba(195,255,219,'+Math.min(1,strength)+'),0 0 '+(10+strength*19)+'px rgba(35,255,120,'+Math.min(.95,strength*.85)+'),0 0 '+(18+strength*32)+'px rgba(0,255,100,'+Math.min(.65,strength*.55)+')':'none';
+ if(!reduce.matches&&age>=210&&age<235&&Math.random()<.22&&sparks.length<45){const r=s.getBoundingClientRect(),p=document.createElement('i');p.setAttribute('aria-hidden','true');p.style.cssText='position:fixed;pointer-events:none;z-index:4;width:3px;height:3px;border-radius:50%;background:#aaffcc;box-shadow:0 0 7px #38ff91;left:'+ (r.left+r.width/2)+'px;top:'+ (r.top+r.height*.5)+'px';document.body.append(p);sparks.push({p,t:now,dx:(Math.random()-.5)*40,dy:-15-Math.random()*35});}
+ }}for(let i=sparks.length-1;i>=0;i--){const q=sparks[i],a=(now-q.t)/700;if(a>=1){q.p.remove();sparks.splice(i,1);}else{q.p.style.transform='translate('+q.dx*a+'px,'+q.dy*a+'px)';q.p.style.opacity=String(Math.sin(Math.PI*a)*(1-a));}}requestAnimationFrame(tick);}requestAnimationFrame(tick);
+})();
